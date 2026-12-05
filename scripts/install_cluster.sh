@@ -15,6 +15,7 @@ LETSENCRYPT_INGRESS_CLASS="${LETSENCRYPT_INGRESS_CLASS:-auto}"
 METALLB_RANGE="${1:-}"
 GPU_TIME_SLICING_REPLICAS="${GPU_TIME_SLICING_REPLICAS:-25}"
 GPU_TIME_SLICING_DEFAULT_PROFILE="${GPU_TIME_SLICING_DEFAULT_PROFILE:-any}"
+GPU_OPERATOR_NAMESPACE="${GPU_OPERATOR_NAMESPACE:-auto}"
 ADDON_ENABLE_TIMEOUT_SECONDS="${ADDON_ENABLE_TIMEOUT_SECONDS:-300}"
 
 is_truthy() {
@@ -117,8 +118,24 @@ enable_addons() {
   fi
 }
 
+resolve_gpu_operator_namespace() {
+  if [[ "${GPU_OPERATOR_NAMESPACE}" != "auto" ]]; then
+    printf '%s' "${GPU_OPERATOR_NAMESPACE}"
+    return 0
+  fi
+
+  # The MicroK8s gpu addon installs the GPU Operator into gpu-operator-resources,
+  # while standard Helm installations use gpu-operator.
+  if microk8s.kubectl get namespace gpu-operator-resources >/dev/null 2>&1; then
+    printf '%s' "gpu-operator-resources"
+  elif microk8s.kubectl get namespace gpu-operator >/dev/null 2>&1; then
+    printf '%s' "gpu-operator"
+  fi
+}
+
 configure_gpu_time_slicing() {
-  local namespace="gpu-operator"
+  local namespace
+  namespace="$(resolve_gpu_operator_namespace)"
   local configmap_name="time-slicing-config-fine"
   local apply_output
   local patch_output=""
@@ -126,8 +143,8 @@ configure_gpu_time_slicing() {
 
   log "Applying NVIDIA GPU Operator time-slicing config (${configmap_name})"
 
-  if ! microk8s.kubectl get namespace "${namespace}" >/dev/null 2>&1; then
-    log "WARNING: Namespace ${namespace} not found. GPU addon may be unavailable; skipping GPU time-slicing configuration."
+  if [[ -z "${namespace}" ]]; then
+    log "WARNING: No GPU Operator namespace found (probed gpu-operator-resources and gpu-operator; set GPU_OPERATOR_NAMESPACE to override). Skipping GPU time-slicing configuration."
     return 0
   fi
 

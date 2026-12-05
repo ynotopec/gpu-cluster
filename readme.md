@@ -35,6 +35,7 @@ Optional environment variables (from `.env` or process env):
 - `ADDON_ENABLE_TIMEOUT_SECONDS` (default: `300`) timeout per addon enable step so one stuck addon does not block the rest.
 - `GPU_TIME_SLICING_REPLICAS` (default: `25`) to set GPU operator time-slicing replicas for the `any` profile and bundled MIG profiles.
 - `GPU_TIME_SLICING_DEFAULT_PROFILE` (default: `any`) to choose the default profile key in `time-slicing-config-fine` (recommended for mixed fleets, including DGX Spark).
+- `GPU_OPERATOR_NAMESPACE` (default: `auto`) namespace where the GPU Operator runs; `auto` probes `gpu-operator-resources` (MicroK8s gpu addon) then `gpu-operator` (standard Helm install).
 
 Create users (newline-separated):
 
