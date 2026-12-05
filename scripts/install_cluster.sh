@@ -21,7 +21,7 @@ ADDON_ENABLE_TIMEOUT_SECONDS="${ADDON_ENABLE_TIMEOUT_SECONDS:-300}"
 is_truthy() {
   local value="${1:-}"
   case "${value,,}" in
-    1|true|yes|on) return 0 ;;
+    1 | true | yes | on) return 0 ;;
     *) return 1 ;;
   esac
 }
@@ -29,7 +29,7 @@ is_truthy() {
 is_falsy() {
   local value="${1:-}"
   case "${value,,}" in
-    0|false|no|off) return 0 ;;
+    0 | false | no | off) return 0 ;;
     *) return 1 ;;
   esac
 }
@@ -119,7 +119,7 @@ enable_addons() {
 
   ADDON_FAILURES=("${failed_addons[@]}")
 
-  if (( ${#failed_addons[@]} > 0 )); then
+  if ((${#failed_addons[@]} > 0)); then
     log "Addon installation incomplete. Missing/failed addons: ${failed_addons[*]}"
   else
     log "All requested addons enabled successfully."
@@ -200,7 +200,7 @@ data:
           - name: nvidia.com/gpu
             replicas: ${GPU_TIME_SLICING_REPLICAS}
 EOF_TIMESLICING
-)"
+  )"
   then
     log "WARNING: Failed to apply GPU time-slicing ConfigMap; continuing installer without this step."
     return 0
@@ -220,7 +220,7 @@ spec:
       name: ${configmap_name}
       default: ${GPU_TIME_SLICING_DEFAULT_PROFILE}
 EOF_CLUSTPOL
-)"
+    )"
     then
       log "WARNING: Failed to patch ClusterPolicy for GPU time-slicing; continuing installer."
       return 0
@@ -266,7 +266,7 @@ configure_letsencrypt_issuer() {
     if microk8s.kubectl get crd clusterissuers.cert-manager.io >/dev/null 2>&1; then
       break
     fi
-    if (( crd_wait_try == crd_wait_attempts )); then
+    if ((crd_wait_try == crd_wait_attempts)); then
       log "WARNING: Timed out waiting for cert-manager CRD clusterissuers.cert-manager.io; skipping ClusterIssuer creation."
       return 0
     fi
@@ -330,7 +330,7 @@ EOF_ISSUER
       return 0
     fi
 
-    if (( issuer_apply_try == issuer_apply_attempts )); then
+    if ((issuer_apply_try == issuer_apply_attempts)); then
       log "WARNING: Failed to apply ClusterIssuer letsencrypt-prod after ${issuer_apply_attempts} attempts; skipping."
       return 0
     fi
