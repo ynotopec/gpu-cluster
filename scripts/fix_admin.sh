@@ -5,7 +5,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=scripts/lib/common.sh
 source "${SCRIPT_DIR}/lib/common.sh"
 
-users_list="${1:-${usersList:-}}"
+users_list="${1:-}"
 
 usage() {
   cat <<USAGE
@@ -37,10 +37,6 @@ grant_user_access() {
   install -d -m 700 "${user_home}/.kube"
   kubectl config view --raw >"${user_home}/.kube/config"
   chown -R "${user_login}:${user_login}" "${user_home}/.kube"
-
-  if command -v oc >/dev/null 2>&1; then
-    oc adm policy add-scc-to-user privileged -z default -n "home-${user_login}" >/dev/null 2>&1 || true
-  fi
 }
 
 main() {

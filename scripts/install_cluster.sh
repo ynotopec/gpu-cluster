@@ -75,10 +75,6 @@ install_cli_tools() {
     snap install kubectl --classic
   fi
 
-  if ! command -v helm >/dev/null 2>&1; then
-    log "Installing helm via snap..."
-    snap install helm --classic >/dev/null 2>&1 || true
-  fi
 }
 
 configure_kubeconfig() {

@@ -37,10 +37,6 @@ create_user() {
   echo "${user_login}:${password}" | chpasswd
   passwd --expire "${user_login}" || true
 
-  if [[ -d /etc/skel ]]; then
-    install_if_missing rsync rsync
-    rsync -aAX /etc/skel/ "/home/${user_login}/" || true
-  fi
 
   if [[ -n "${users_ssh}" ]]; then
     install -d -m 700 "/home/${user_login}/.ssh"
