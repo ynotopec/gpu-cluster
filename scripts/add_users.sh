@@ -37,7 +37,6 @@ create_user() {
   echo "${user_login}:${password}" | chpasswd
   passwd --expire "${user_login}" || true
 
-
   if [[ -n "${users_ssh}" ]]; then
     install -d -m 700 "/home/${user_login}/.ssh"
     local auth_keys="/home/${user_login}/.ssh/authorized_keys"
