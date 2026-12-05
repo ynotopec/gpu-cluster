@@ -65,7 +65,8 @@ main() {
 
   local password="${USER_PASSWORD:-$(generate_password)}"
   if [[ -z "${USER_PASSWORD:-}" ]]; then
-    log "Generated password for new users: ${password}"
+    # Keep the generated secret out of the stdout log stream; report once on stderr.
+    printf 'WARNING: generated initial password for new users: %s\n' "${password}" >&2
   fi
 
   while IFS= read -r user_login; do
