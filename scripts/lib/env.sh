@@ -8,8 +8,8 @@ load_repo_env() {
   env_file="${repo_root}/.env"
 
   if [[ -f "${env_file}" ]]; then
-    # shellcheck disable=SC1090
     set -a
+    # shellcheck disable=SC1090
     source "${env_file}"
     set +a
   fi
