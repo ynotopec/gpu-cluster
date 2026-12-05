@@ -341,6 +341,14 @@ EOF_ISSUER
 }
 main() {
   require_root
+
+  if ! [[ "${ADDON_ENABLE_TIMEOUT_SECONDS}" =~ ^[1-9][0-9]*$ ]]; then
+    die "ADDON_ENABLE_TIMEOUT_SECONDS must be a positive integer (got: '${ADDON_ENABLE_TIMEOUT_SECONDS}')."
+  fi
+  if ! [[ "${GPU_TIME_SLICING_REPLICAS}" =~ ^[1-9][0-9]*$ ]]; then
+    die "GPU_TIME_SLICING_REPLICAS must be a positive integer (got: '${GPU_TIME_SLICING_REPLICAS}')."
+  fi
+
   install_microk8s
   install_cli_tools
   configure_kubeconfig
