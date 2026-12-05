@@ -34,6 +34,16 @@ is_falsy() {
   esac
 }
 
+ADDON_FAILURES=()
+
+addon_failed() {
+  local name="$1" failed
+  for failed in "${ADDON_FAILURES[@]}"; do
+    [[ "${failed}" == "${name}" ]] && return 0
+  done
+  return 1
+}
+
 run_with_timeout() {
   local timeout_seconds="${1}"
   shift
@@ -110,6 +120,8 @@ enable_addons() {
       failed_addons+=("metallb:${METALLB_RANGE}")
     fi
   fi
+
+  ADDON_FAILURES=("${failed_addons[@]}")
 
   if (( ${#failed_addons[@]} > 0 )); then
     log "Addon installation incomplete. Missing/failed addons: ${failed_addons[*]}"
@@ -239,6 +251,11 @@ configure_letsencrypt_issuer() {
     return 0
   fi
 
+  if addon_failed "cert-manager"; then
+    log "WARNING: cert-manager addon failed to enable; skipping letsencrypt ClusterIssuer creation."
+    return 0
+  fi
+
   if ! is_truthy "${ENABLE_LETSENCRYPT}"; then
     log "ENABLE_LETSENCRYPT=${ENABLE_LETSENCRYPT} is not a standard truthy value; proceeding with letsencrypt ClusterIssuer creation by default."
   fi
@@ -254,15 +271,16 @@ configure_letsencrypt_issuer() {
       break
     fi
     if (( crd_wait_try == crd_wait_attempts )); then
-      die "Timed out waiting for cert-manager CRD clusterissuers.cert-manager.io."
+      log "WARNING: Timed out waiting for cert-manager CRD clusterissuers.cert-manager.io; skipping ClusterIssuer creation."
+      return 0
     fi
     sleep "${crd_wait_sleep}"
   done
 
   log "Waiting for cert-manager controllers to become ready..."
-  microk8s.kubectl rollout status deployment/cert-manager -n cert-manager --timeout=300s
-  microk8s.kubectl rollout status deployment/cert-manager-webhook -n cert-manager --timeout=300s
-  microk8s.kubectl rollout status deployment/cert-manager-cainjector -n cert-manager --timeout=300s
+  microk8s.kubectl rollout status deployment/cert-manager -n cert-manager --timeout=300s || log "WARNING: deployment/cert-manager not ready; continuing anyway."
+  microk8s.kubectl rollout status deployment/cert-manager-webhook -n cert-manager --timeout=300s || log "WARNING: deployment/cert-manager-webhook not ready; continuing anyway."
+  microk8s.kubectl rollout status deployment/cert-manager-cainjector -n cert-manager --timeout=300s || log "WARNING: deployment/cert-manager-cainjector not ready; continuing anyway."
 
   local selected_ingress_class="${LETSENCRYPT_INGRESS_CLASS}"
   local solver_ingress_block=""
@@ -287,14 +305,13 @@ configure_letsencrypt_issuer() {
     solver_ingress_block=$'class: public'
     log "Using legacy ingress class annotation 'public' for letsencrypt ClusterIssuer solver."
   else
-    solver_ingress_block=$"ingressClassName: ${selected_ingress_class}"
+    solver_ingress_block="ingressClassName: ${selected_ingress_class}"
     log "Using IngressClass '${selected_ingress_class}' for letsencrypt ClusterIssuer solver."
   fi
 
   local issuer_apply_attempts=12
   local issuer_apply_sleep=5
   local issuer_apply_try
-  local issuer_applied="0"
   for ((issuer_apply_try = 1; issuer_apply_try <= issuer_apply_attempts; issuer_apply_try++)); do
     if cat <<EOF_ISSUER | microk8s.kubectl apply -f -
 apiVersion: cert-manager.io/v1
@@ -313,19 +330,18 @@ spec:
             ${solver_ingress_block}
 EOF_ISSUER
     then
-      issuer_applied="1"
-      break
+      log "ClusterIssuer letsencrypt-prod applied."
+      return 0
     fi
 
     if (( issuer_apply_try == issuer_apply_attempts )); then
-      die "Failed to apply ClusterIssuer letsencrypt-prod after ${issuer_apply_attempts} attempts."
+      log "WARNING: Failed to apply ClusterIssuer letsencrypt-prod after ${issuer_apply_attempts} attempts; skipping."
+      return 0
     fi
 
     log "ClusterIssuer apply failed (attempt ${issuer_apply_try}/${issuer_apply_attempts}); retrying in ${issuer_apply_sleep}s..."
     sleep "${issuer_apply_sleep}"
   done
-
-  [[ "${issuer_applied}" == "1" ]] || die "ClusterIssuer apply did not complete successfully."
 }
 main() {
   require_root
