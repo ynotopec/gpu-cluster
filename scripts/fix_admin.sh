@@ -55,9 +55,10 @@ main() {
   [[ -f "${KUBECONFIG}" ]] || die "KUBECONFIG points to missing file: ${KUBECONFIG}"
   ensure_command kubectl
 
-  local backup_config="${HOME}/.kubeconfig.bck"
+  local backup_config
+  backup_config="$(mktemp)"
   cp "${KUBECONFIG}" "${backup_config}"
-  trap 'cp "${backup_config}" "${KUBECONFIG}"' EXIT
+  trap 'cp "${backup_config}" "${KUBECONFIG}" 2>/dev/null || true; rm -f "${backup_config}"' EXIT
 
   local group
   group="$(admin_group)"
