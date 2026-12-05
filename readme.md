@@ -30,7 +30,7 @@ Optional environment variables (from `.env` or process env):
 
 - `MAIL_EXPIRE` (default: `admin@example.com`) for cert-manager issuer email.
 - `ENABLE_LETSENCRYPT` (default: `1`) to create a `letsencrypt-prod` ClusterIssuer (only `0/false/no/off` disable it).
-  - The generated ACME HTTP-01 solver uses `ingressClassName: nginx`.
+  - The HTTP-01 solver auto-detects the ingress class (`public` → `nginx` → `traefik`; falls back to the cert-manager default). Override with `LETSENCRYPT_INGRESS_CLASS`.
 - `METALLB_RANGE` to configure MetalLB.
 - `ADDON_ENABLE_TIMEOUT_SECONDS` (default: `300`) timeout per addon enable step so one stuck addon does not block the rest.
 - `GPU_TIME_SLICING_REPLICAS` (default: `25`) to set GPU operator time-slicing replicas for the `any` profile and bundled MIG profiles.
@@ -62,7 +62,7 @@ sudo ./upgrade.sh
 ```bash
 make lint          # shellcheck
 make format        # shfmt
-make check         # CI-friendly checks
+make check         # alias for lint (shellcheck)
 ```
 
 ## Makefile automation
