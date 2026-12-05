@@ -55,6 +55,19 @@ run_with_timeout() {
   fi
 }
 
+refresh_host_packages() {
+  log "Refreshing host packages (apt + snap)..."
+
+  if command -v apt-get >/dev/null 2>&1; then
+    DEBIAN_FRONTEND=noninteractive apt-get update -y
+    DEBIAN_FRONTEND=noninteractive apt-get upgrade -y
+  fi
+
+  if command -v snap >/dev/null 2>&1; then
+    snap refresh
+  fi
+}
+
 install_microk8s() {
   if ! command -v microk8s >/dev/null 2>&1; then
     log "Installing MicroK8s via snap..."
@@ -349,6 +362,7 @@ main() {
     die "GPU_TIME_SLICING_REPLICAS must be a positive integer (got: '${GPU_TIME_SLICING_REPLICAS}')."
   fi
 
+  refresh_host_packages
   install_microk8s
   install_cli_tools
   configure_kubeconfig

@@ -1,7 +1,7 @@
 SHELL := /usr/bin/env bash
 .SHELLFLAGS := -eu -o pipefail -c
 
-ROOT_SCRIPTS := install.sh upgrade.sh add-users.sh fix-admin.sh
+ROOT_SCRIPTS := install.sh add-users.sh fix-admin.sh
 SCRIPT_SOURCES := $(shell find scripts -type f -name '*.sh' | sort)
 SCRIPTS := $(ROOT_SCRIPTS) $(SCRIPT_SOURCES)
 
@@ -21,8 +21,7 @@ check: lint ## Alias for CI checks
 install: ## Run cluster install (reads .env automatically)
 	@sudo ./install.sh "$(METALLB_RANGE)"
 
-upgrade: ## Upgrade packages and reconcile cluster
-	@sudo ./upgrade.sh
+upgrade: install ## Alias for install (host package refresh is now part of install)
 
 add-users: ## Create users (set USERS and optional USER_SSH_KEY)
 	@test -n "$(USERS)" || (echo "USERS is required" >&2; exit 1)
