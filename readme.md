@@ -8,11 +8,10 @@ Root-level scripts are the documented entrypoints (Quick start and `make` target
 They are thin wrappers that forward to the implementations in `scripts/`, which can
 also be invoked directly — each resolves its own directory and sources `scripts/lib/`.
 
-- `install.sh` – forwards to `scripts/install_cluster.sh`.
-- `upgrade.sh` – refreshes host packages (apt + snap), then forwards to `scripts/install_cluster.sh`.
+- `install.sh` – primary entrypoint; forwards to `scripts/install_cluster.sh`.
 - `add-users.sh` – forwards to `scripts/add_users.sh`.
 - `fix-admin.sh` – forwards to `scripts/fix_admin.sh`.
-- `scripts/install_cluster.sh` – primary idempotent installer: installs/configures MicroK8s + addons (loads the repo `.env`).
+- `scripts/install_cluster.sh` – primary idempotent installer: refreshes host packages (apt + snap), then installs/configures MicroK8s + addons (loads the repo `.env`).
 - `scripts/add_users.sh` – creates users, applies SSH keys, forces first-login password reset.
 - `scripts/fix_admin.sh` – grants admin-group access and writes per-user kubeconfig.
 - `scripts/lib/common.sh` – shared shell utilities (logging, validation, package install helper).
@@ -57,10 +56,10 @@ Grant Kubernetes/admin access:
 sudo KUBECONFIG=/home/admin/.kube/config ./fix-admin.sh $'alice\nbob'
 ```
 
-Reconcile packages + cluster (idempotent):
+Re-running the installer is idempotent and also upgrades the host — package refresh plus cluster reconciliation — so it doubles as the upgrade path:
 
 ```bash
-sudo ./upgrade.sh
+sudo ./install.sh
 ```
 
 ## Repeatable maintenance
@@ -75,7 +74,6 @@ make check         # alias for lint (shellcheck)
 
 ```bash
 make install METALLB_RANGE="192.168.1.200-192.168.1.220"
-make upgrade
 make add-users USERS=$'alice\nbob' USER_PASSWORD='ChangeMeNow!' USER_SSH_KEY='ssh-ed25519 AAAA...'
 make fix-admin USERS=$'alice\nbob' KUBECONFIG=/home/admin/.kube/config
 ```
