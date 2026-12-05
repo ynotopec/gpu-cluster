@@ -51,7 +51,8 @@ main() {
   [[ -f "${KUBECONFIG}" ]] || die "KUBECONFIG points to missing file: ${KUBECONFIG}"
   ensure_command kubectl
 
-  local backup_config
+  # Not `local`: the EXIT trap fires after main() returns, when locals are
+  # out of scope; under `set -u` the trap would die on the unbound variable.
   backup_config="$(mktemp)"
   cp "${KUBECONFIG}" "${backup_config}"
   trap 'cp "${backup_config}" "${KUBECONFIG}" 2>/dev/null || true; rm -f "${backup_config}"' EXIT
