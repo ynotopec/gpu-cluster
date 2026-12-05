@@ -37,6 +37,8 @@ Optional environment variables (from `.env` or process env):
 - `GPU_TIME_SLICING_DEFAULT_PROFILE` (default: `any`) to choose the default profile key in `time-slicing-config-fine` (recommended for mixed fleets, including DGX Spark).
 - `GPU_OPERATOR_NAMESPACE` (default: `auto`) namespace where the GPU Operator runs; `auto` probes `gpu-operator-resources` (MicroK8s gpu addon) then `gpu-operator` (standard Helm install).
 
+Command-line arguments take precedence over values from `.env`.
+
 Create users (newline-separated):
 
 ```bash

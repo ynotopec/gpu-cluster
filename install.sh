@@ -6,6 +6,6 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${ROOT_DIR}/scripts/lib/env.sh"
 
 load_repo_env
-METALLB_RANGE="${METALLB_RANGE:-${1:-}}"
+METALLB_RANGE="${1:-${METALLB_RANGE:-}}"
 
 exec "${ROOT_DIR}/scripts/install_cluster.sh" "${METALLB_RANGE}"
