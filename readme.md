@@ -4,9 +4,15 @@ Lean automation for provisioning a GPU-capable MicroK8s host and onboarding user
 
 ## Project structure
 
-- `install.sh` – primary idempotent installer entrypoint (loads `.env` automatically).
-- `upgrade.sh` – host/package refresh + idempotent cluster reconciliation.
-- `scripts/install_cluster.sh` – installs/configures MicroK8s + addons (loads the repo `.env`).
+Root-level scripts are the documented entrypoints (Quick start and `make` targets).
+They are thin wrappers that forward to the implementations in `scripts/`, which can
+also be invoked directly — each resolves its own directory and sources `scripts/lib/`.
+
+- `install.sh` – forwards to `scripts/install_cluster.sh`.
+- `upgrade.sh` – refreshes host packages (apt + snap), then forwards to `scripts/install_cluster.sh`.
+- `add-users.sh` – forwards to `scripts/add_users.sh`.
+- `fix-admin.sh` – forwards to `scripts/fix_admin.sh`.
+- `scripts/install_cluster.sh` – primary idempotent installer: installs/configures MicroK8s + addons (loads the repo `.env`).
 - `scripts/add_users.sh` – creates users, applies SSH keys, forces first-login password reset.
 - `scripts/fix_admin.sh` – grants admin-group access and writes per-user kubeconfig.
 - `scripts/lib/common.sh` – shared shell utilities (logging, validation, package install helper).
