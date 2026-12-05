@@ -16,12 +16,8 @@ USAGE
 }
 
 generate_password() {
-  if command -v openssl >/dev/null 2>&1; then
-    openssl rand -base64 18 | tr -c '[:alnum:]' '+'
-  else
-    install_if_missing openssl openssl
-    openssl rand -base64 18 | tr -c '[:alnum:]' '+'
-  fi
+  command -v openssl >/dev/null 2>&1 || install_if_missing openssl openssl
+  openssl rand -base64 18 | tr -c '[:alnum:]' '+'
 }
 
 create_user() {
